@@ -6,14 +6,35 @@ Sistema de visión computacional y análisis cinemático para la detección temp
 
 ## 🚀 Arquitectura y Fases
 
-- **Fase 1: Pipeline Visual y Tracking Local** (Completada):
-  - Ingesta de video con OpenCV (`src/stream.py`).
+- **Fase 1: Pipeline Visual y Tracking Local (Completada):**
+  - Ingesta de video con OpenCV (`src/stream.py`) y gestor desacoplado (`src/pipeline_manager.py`).
   - Detección de vehículos con YOLOv8 (`src/inference.py`).
   - Seguimiento persistente con ByteTrack y cálculo de velocidad / desaceleración crítica (`src/kinematics.py`).
-  - Anotaciones dinámicas con Supervision (`main.py`).
-- **Fase 2: Detección de Fuego/Humo y Motor de Reglas** (Siguiente).
-- **Fase 3: Módulo de Enriquecimiento (APIs de Clima y Mapas)**.
-- **Fase 4: Despacho y Notificaciones (Telegram / Twilio)**.
+  - Anotaciones dinámicas con Supervision y HUD táctico (`main.py`, `src/ui_hud.py`).
+- **Fase 2: Detección de Fuego/Humo, ALPR y Motor de Reglas (Completada):**
+  - Detección de fuego y humo con pesos empaquetados (`models/fire_smoke.pt`, `models/lighter_flame.onnx`) y fallback seguro.
+  - Motor de reglas con persistencia, decaimiento suave y cooldown anti-duplicados (`src/incident_rules.py`).
+  - Reconocimiento de placas vehiculares (ALPR) bajo demanda al detectar incidentes (`src/plate_detector.py`).
+- **Fase 3: Microservicio de Enriquecimiento Situacional (Completada):**
+  - Servicio REST desacoplado en FastAPI (`services/incident_enrichment_service/`) con autenticación `X-API-Key`.
+  - Consulta meteorológica vía OpenWeatherMap con fallback automático a Open-Meteo y modo contingencia local.
+  - Cálculo de dispersión de humo, adherencia del pavimento y generación de tickets CAD-911, consumido desde `src/microservice_client.py`.
+- **Fase 4: Despacho, Notificaciones y Persistencia en la Nube (Completada):**
+  - Despacho de alertas vía Telegram y Twilio (`src/dispatcher.py`).
+  - Persistencia de expedientes e imágenes de evidencia en PostgreSQL/Supabase y Vercel Blob (`src/database.py`).
+  - Vista de auditoría de incidentes en `/historial`.
+
+---
+
+## 📁 Estructura del Proyecto
+
+- `server.py` / `main.py` — Servidor web FastAPI + WebSocket/MJPEG y punto de entrada CLI.
+- `src/` — Pipeline de visión, cinemática, reglas de incidentes, ALPR, cliente de microservicio, base de datos e internacionalización (`ES`/`EN`).
+- `services/incident_enrichment_service/` — Microservicio REST independiente de enriquecimiento meteorológico y despacho CAD-911.
+- `pwa/` — Progressive Web App táctica (layout SPA con barra lateral, HUD en vivo y vista `/historial`).
+- `tests/` — Suite de pruebas unitarias y scripts de diagnóstico.
+- `docs/` — Bitácora de desarrollo (`DEVELOPMENT_LOG.md`), playbook de despliegue (`DEPLOYMENT.md`) y análisis del producto.
+- `config/` — Configuración de cámaras (`cameras.json`), ajustes (`settings.py`) y esquema SQL (`supabase_schema.sql`).
 
 ---
 
@@ -63,11 +84,11 @@ Copy-Item .env.example .env
 
 ## 🧪 Pruebas Automatizadas (Unit Tests & CI)
 
-El proyecto cuenta con **17 pruebas unitarias** (`pytest`) que cubren casos normales, de borde (*edge cases*) y entradas inválidas tanto para el motor de reglas/cinemática (`tests/test_core_unit.py`) como para el microservicio REST (`services/incident_enrichment_service/tests/test_microservice.py`).
+El proyecto cuenta con **18 pruebas unitarias** (`pytest`) que cubren casos normales, de borde (*edge cases*) y entradas inválidas tanto para el motor de reglas/cinemática (`tests/test_core_unit.py`, 8 pruebas) como para el microservicio REST (`services/incident_enrichment_service/tests/test_microservice.py`, 10 pruebas).
 
 Ejecutar toda la suite desde un clon limpio:
 ```bash
-pytest tests/test_core_unit.py services/incident_enrichment_service/tests/test_microservice.py -v
+python -m pytest tests/test_core_unit.py services/incident_enrichment_service/tests/test_microservice.py -v
 ```
 
 Las pruebas se ejecutan automáticamente en **GitHub Actions** (`.github/workflows/ci.yml`) en cada `pull_request` y `push` hacia `main`. La rama `main` está protegida y requiere que el check `unit-tests` pase antes de hacer merge.
@@ -76,11 +97,12 @@ Las pruebas se ejecutan automáticamente en **GitHub Actions** (`.github/workflo
 
 ## 📱 Progressive Web App (PWA) Táctica
 La PWA incluye:
-- **Streaming de video MJPEG a 30 FPS** con overlays tácticos y HUD estilo Cyber-Security.
+- **Layout SPA con barra lateral**: Navegación fluida entre monitoreo en vivo y el historial de auditoría (`/historial`), con identidad visual y rutas de favicon dedicadas.
+- **Streaming de video MJPEG a 30 FPS** con overlays tácticos, encabezados anti-buffering y HUD estilo Cyber-Security.
 - **Telemetría WebSocket en tiempo real**: Conteos en vivo, velocidades, estados de alarma y flujo óptico.
 - **Enlace de Subida de Smartphone (Uplink)**: Permite usar la cámara de tu propio teléfono móvil como sensor remoto transmitiendo en vivo al pipeline de IA del servidor.
 - **Alerta Sonora Táctica**: Sirena dual sintetizada con Web Audio API (sin archivos de audio externos) y vibración háptica.
-- **Soporte Multilingüe**: Alternancia instantánea entre Español e Inglés (ES / EN).
+- **Soporte Multilingüe**: Alternancia instantánea entre Español e Inglés (`ES` / `EN`).
 - **Service Worker & Manifest**: Instalable como app nativa en Android, iOS, Windows y macOS con funcionamiento offline de la shell.
 
 ---

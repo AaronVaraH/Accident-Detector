@@ -196,3 +196,5 @@ El proyecto cuenta con despliegue automatizado en la nube mediante **Docker** y 
 ## Prueba del agente
 Esta sección la escribió el agente desde Inerpy.
 
+**Última actualización:** 28 de diciembre de 2026
+

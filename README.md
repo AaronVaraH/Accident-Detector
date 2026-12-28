@@ -191,3 +191,8 @@ El proyecto cuenta con despliegue automatizado en la nube mediante **Docker** y 
 - **Guía técnica detallada de Render + Vercel:** 👉 **[DEPLOYMENT.md](DEPLOYMENT.md)**
 - **Bitácora de desarrollo (Development Log):** 👉 **[docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md)**
 
+---
+
+## Prueba del agente
+Esta sección la escribió el agente desde Inerpy.
+

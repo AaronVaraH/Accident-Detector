@@ -38,9 +38,9 @@ Complete every check before merging to `main` or triggering a production deploy:
 1. **Merge the Pull Request into `main`:**
    - Once `unit-tests` passes and the PR is approved, click **Squash and merge** (or **Merge pull request**) on GitHub.
 2. **Automatic Render Deployment:**
-   - Render watches the `main` branch via `render.yaml` and automatically triggers a Docker build and rollout for:
-     - **Main Web Service** (`Dockerfile` at repo root)
-     - **Enrichment Microservice** (`services/incident_enrichment_service/Dockerfile`)
+   - Render watches the `main` branch and automatically triggers a Docker build and rollout for:
+     - **Main Web Service** (`Dockerfile` at repo root), defined in `render.yaml` with `autoDeploy: true`.
+     - **Enrichment Microservice** (`services/incident_enrichment_service/Dockerfile`). It is not part of `render.yaml`: it is created manually (see the root [DEPLOYMENT.md](../DEPLOYMENT.md)), so confirm auto-deploy is enabled for it in the Render Dashboard.
 3. **Manual Deploy (if auto-deploy is paused):**
    - Open the **Render Dashboard** -> select the service -> **Manual Deploy** -> **Deploy latest commit**.
 4. **Monitor Build Logs:**
